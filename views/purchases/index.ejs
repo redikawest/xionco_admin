@@ -1,0 +1,128 @@
+<%- include('../partials/header') %>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <form method="GET" action="/purchases" class="search-form">
+      <input type="text" name="search" placeholder="Cari invoice / produk / supplier" value="<%= search %>" />
+      <select name="status">
+        <option value="">Semua Status</option>
+        <% STATUSES.forEach(function (s) { %>
+          <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+    </form>
+  </div>
+  <a href="/purchases/create" class="btn btn-primary">+ Input Pembelian</a>
+</div>
+
+<div class="stats-grid stats-grid-sm">
+  <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value"><%= stats.total %></div></div>
+  <div class="stat-card stat-pending"><div class="stat-label">Pending</div><div class="stat-value"><%= stats.pending %></div></div>
+  <div class="stat-card stat-paid"><div class="stat-label">Paid</div><div class="stat-value"><%= stats.paid %></div></div>
+  <div class="stat-card stat-completed"><div class="stat-label">Completed</div><div class="stat-value"><%= stats.completed %></div></div>
+  <div class="stat-card stat-cancelled"><div class="stat-label">Cancelled</div><div class="stat-value"><%= stats.cancelled %></div></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>No. Invoice</th>
+          <th>Produk</th>
+          <th>Supplier</th>
+          <th>Qty</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Dibuat</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (purchases.length === 0) { %>
+          <tr><td colspan="8" class="empty">Tidak ada data yang cocok.</td></tr>
+        <% } %>
+        <% purchases.forEach(function (p) { %>
+          <tr>
+            <td><code><%= p.invoice_number %></code></td>
+            <td>
+              <div class="cell-main"><%= p.product_name %></div>
+              <% if (p.cancel_reason) { %>
+                <div class="cell-sub">Batal: <%= p.cancel_reason %></div>
+              <% } %>
+            </td>
+            <td><%= p.supplier || '-' %></td>
+            <td><%= p.quantity %> <%= p.unit %></td>
+            <td><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(p.total_price)) %></td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+            <td>
+              <div><%= p.created_at %></div>
+              <% if (p.cancelled_by_name) { %>
+                <div class="cell-sub">dibatalkan <%= p.cancelled_by_name %> <%= p.cancelled_at %></div>
+              <% } %>
+            </td>
+            <td class="actions">
+              <% if (p.status !== 'cancelled') { %>
+                <div class="action-menu">
+                  <button type="button" class="action-btn" onclick="toggleActionMenu(this)" aria-label="Aksi">&#8942;</button>
+                  <div class="action-menu-items" hidden>
+                    <a class="action-menu-item" href="/purchases/<%= p.id %>/edit">Edit</a>
+                    <button type="button" class="action-menu-item danger" onclick="openCancelModal(<%= p.id %>, '<%= p.invoice_number %>')">Cancel</button>
+                  </div>
+                </div>
+              <% } else { %>
+                <span class="text-muted">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cancelModal" hidden>
+  <div class="modal">
+    <h3>Batalkan Pembelian</h3>
+    <p id="cancelInvoice" class="text-muted"></p>
+    <form id="cancelForm" method="POST" action="">
+      <div class="form-group">
+        <label for="cancel_reason">Alasan Pembatalan <span class="req">*</span></label>
+        <textarea id="cancel_reason" name="cancel_reason" rows="3" placeholder="Contoh: stok sudah penuh, kesalahan input, dsb." required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeCancelModal()">Tutup</button>
+        <button type="submit" class="btn btn-danger">Konfirmasi Batalkan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleActionMenu(btn) {
+    var menu = btn.nextElementSibling;
+    var isOpen = !menu.hidden;
+    closeAllActionMenus();
+    if (!isOpen) menu.hidden = false;
+  }
+  function closeAllActionMenus() {
+    document.querySelectorAll('.action-menu-items').forEach(function (m) {
+      m.hidden = true;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.action-menu')) closeAllActionMenus();
+  });
+  function openCancelModal(id, invoice) {
+    closeAllActionMenus();
+    document.getElementById('cancelForm').action = '/purchases/' + id + '/cancel';
+    document.getElementById('cancelInvoice').textContent = 'No. Invoice: ' + invoice;
+    document.getElementById('cancelModal').hidden = false;
+  }
+  function closeCancelModal() {
+    document.getElementById('cancelModal').hidden = true;
+  }
+</script>
+
+<%- include('../partials/footer') %>

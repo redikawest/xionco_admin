@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="toolbar">
+  <div class="toolbar-left">
+    <h2 class="page-title">Daftar Produk & Stok</h2>
+  </div>
+  <a href="/purchases/create" class="btn btn-primary">+ Input Pembelian</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Produk</th>
+          <th>Kategori</th>
+          <th>Satuan</th>
+          <th>Stok</th>
+          <th>Min. Stok</th>
+          <th>Harga Beli</th>
+          <th>Harga Jual</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr><td colspan="9" class="empty">Belum ada produk.</td></tr>
+        <% } %>
+        <% products.forEach(function (p) { %>
+          <tr>
+            <td><code><%= p.sku || '-' %></code></td>
+            <td>
+              <div class="cell-main"><%= p.name %></div>
+              <div class="cell-sub"><%= p.supplier || 'Tanpa supplier' %></div>
+            </td>
+            <td><%= p.category %></td>
+            <td><%= p.unit %></td>
+            <td>
+              <% if (Number(p.stock_quantity) <= Number(p.min_stock)) { %>
+                <span class="badge badge-danger"><%= p.stock_quantity %></span>
+              <% } else { %>
+                <span class="badge badge-paid"><%= p.stock_quantity %></span>
+              <% } %>
+            </td>
+            <td><%= p.min_stock %></td>
+            <td><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(p.purchase_price)) %></td>
+            <td><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(p.sale_price)) %></td>
+            <td><span class="badge badge-<%= Number(p.is_active) ? 'paid' : 'cancelled' %>"><%= Number(p.is_active) ? 'Aktif' : 'Nonaktif' %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

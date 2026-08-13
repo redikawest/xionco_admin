@@ -1,0 +1,97 @@
+<%- include('../partials/header') %>
+
+<div class="card card-form">
+  <div class="card-header">
+    <h2>Edit Pembelian <code><%= purchase.invoice_number %></code></h2>
+  </div>
+  <form action="/purchases/<%= purchase.id %>?_method=PUT" method="POST" class="form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="invoice_number">No. Invoice</label>
+        <input type="text" value="<%= purchase.invoice_number %>" readonly class="input-readonly" />
+      </div>
+      <div class="form-group">
+        <label for="product_id">Produk <span class="req">*</span></label>
+        <select id="product_id" name="product_id" required>
+          <option value="">-- Pilih Produk --</option>
+          <% products.forEach(function (p) { %>
+            <option value="<%= p.id %>"
+              <%= String(purchase.product_id) === String(p.id) ? 'selected' : '' %>
+              data-name="<%= p.name %>"
+              data-supplier="<%= p.supplier || '' %>"
+              data-unit="<%= p.unit %>"
+              data-price="<%= p.purchase_price %>">
+              <%= p.name %> (stok: <%= p.stock_quantity %>)
+            </option>
+          <% }) %>
+        </select>
+        <input type="hidden" id="product_name" name="product_name" value="<%= purchase.product_name %>" />
+      </div>
+      <div class="form-group">
+        <label for="supplier">Supplier</label>
+        <input type="text" id="supplier" name="supplier" value="<%= purchase.supplier || '' %>" readonly class="input-readonly" />
+      </div>
+      <div class="form-group">
+        <label for="unit">Satuan</label>
+        <input type="text" id="unit" name="unit" value="<%= purchase.unit || '' %>" readonly class="input-readonly" />
+      </div>
+      <div class="form-group">
+        <label for="quantity">Jumlah <span class="req">*</span></label>
+        <input type="number" id="quantity" name="quantity" min="1" step="1" value="<%= purchase.quantity %>" required />
+      </div>
+      <div class="form-group">
+        <label for="price_per_unit">Harga Satuan (Rp) <span class="req">*</span></label>
+        <input type="number" id="price_per_unit" name="price_per_unit" min="0" step="100" value="<%= purchase.price_per_unit %>" required />
+      </div>
+      <div class="form-group">
+        <label for="total_preview">Total Otomatis</label>
+        <input type="text" id="total_preview" value="Rp <%= Math.round(Number(purchase.total_price)).toLocaleString('id-ID') %>" disabled class="input-readonly" />
+      </div>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <% ['pending', 'paid', 'completed'].forEach(function (s) { %>
+            <option value="<%= s %>" <%= purchase.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+          <% }) %>
+        </select>
+        <small class="form-hint">Status Paid/Completed akan menambah stok produk.</small>
+      </div>
+      <div class="form-group form-group-full">
+        <label for="note">Catatan</label>
+        <textarea id="note" name="note" rows="3"><%= purchase.note || '' %></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a href="/purchases" class="btn btn-ghost">Kembali</a>
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  var product = document.getElementById('product_id');
+  var supplier = document.getElementById('supplier');
+  var unit = document.getElementById('unit');
+  var nameField = document.getElementById('product_name');
+  var qty = document.getElementById('quantity');
+  var price = document.getElementById('price_per_unit');
+  var preview = document.getElementById('total_preview');
+
+  function fillFromProduct() {
+    var opt = product.options[product.selectedIndex];
+    supplier.value = opt.dataset.supplier || '';
+    unit.value = opt.dataset.unit || '';
+    price.value = opt.dataset.price || '';
+    nameField.value = opt.dataset.name || '';
+    updateTotal();
+  }
+  function updateTotal() {
+    var total = (parseInt(qty.value) || 0) * (parseInt(price.value) || 0);
+    preview.value = 'Rp ' + total.toLocaleString('id-ID');
+  }
+  product.addEventListener('change', fillFromProduct);
+  qty.addEventListener('input', updateTotal);
+  price.addEventListener('input', updateTotal);
+</script>
+
+<%- include('../partials/footer') %>

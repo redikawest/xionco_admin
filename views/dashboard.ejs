@@ -1,0 +1,89 @@
+<%- include('partials/header') %>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Transaksi</div>
+    <div class="stat-value"><%= stats.total %></div>
+  </div>
+  <div class="stat-card stat-pending">
+    <div class="stat-label">Pending</div>
+    <div class="stat-value"><%= stats.pending %></div>
+  </div>
+  <div class="stat-card stat-paid">
+    <div class="stat-label">Sudah Dibayar</div>
+    <div class="stat-value"><%= stats.paid %></div>
+  </div>
+  <div class="stat-card stat-completed">
+    <div class="stat-label">Selesai</div>
+    <div class="stat-value"><%= stats.completed %></div>
+  </div>
+  <div class="stat-card stat-cancelled">
+    <div class="stat-label">Dibatalkan</div>
+    <div class="stat-value"><%= stats.cancelled %></div>
+  </div>
+  <div class="stat-card stat-revenue">
+    <div class="stat-label">Total Nilai (non-batal)</div>
+    <div class="stat-value"><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(stats.revenue)) %></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2>Pembelian Terbaru</h2>
+      <a href="/purchases" class="btn btn-ghost btn-sm">Lihat Semua</a>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>No. Invoice</th>
+          <th>Produk</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (recent.length === 0) { %>
+          <tr><td colspan="4" class="empty">Belum ada data.</td></tr>
+        <% } %>
+        <% recent.forEach(function (p) { %>
+          <tr>
+            <td><code><%= p.invoice_number %></code></td>
+            <td><%= p.product_name %></td>
+            <td><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(p.total_price)) %></td>
+            <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Produk Terlaris</h2>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Produk</th>
+          <th>Qty</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (topProducts.length === 0) { %>
+          <tr><td colspan="3" class="empty">Belum ada data.</td></tr>
+        <% } %>
+        <% topProducts.forEach(function (t) { %>
+          <tr>
+            <td><%= t.product_name %></td>
+            <td><%= t.qty %></td>
+            <td><%= new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(t.total)) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<%- include('partials/footer') %>
